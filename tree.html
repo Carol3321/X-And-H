@@ -181,7 +181,7 @@ h1 .emoji {
  z-index: 20;
  /* 给左下角的教程按钮组让出位置：左右各留一条安全带，
     超长文案（模型加载/摄像头报错）在窄屏上折行，绝不压住左边的小字 */
- max-width: calc(100vw - var(--left-gutter, 340px) * 2);
+ max-width: calc(100vw - var(--left-gutter, 425px) * 2);
  box-sizing: border-box;
  width: max-content;   /* 居中定位时默认只有半屏可用宽，这里放开成按内容撑开 */
  display: flex; align-items: center; gap: 10px;
@@ -237,6 +237,8 @@ h1 .emoji {
  border-color: rgba(212, 175, 55, 0.25);
 }
 .upload-btn.ghost:hover { background: rgba(212, 175, 55, 0.12); color: #fceea7; box-shadow: none; }
+/* 点歌按钮：比教程按钮亮半档，让它自己会招手 */
+#song-btn { color: #f5d78a; border-color: rgba(212, 175, 55, 0.45); }
 
 #gesture-tutorial {
  position: fixed; inset: 0; z-index: 200;
@@ -373,7 +375,7 @@ h1 .emoji {
 @media (max-width: 1500px) and (min-width: 1301px) {
  #gesture-hint {
   font-size: 11px; letter-spacing: 1px; padding: 8px 16px; gap: 8px;
-  --left-gutter: 310px;
+  --left-gutter: 400px;
  }
  .upload-wrapper { gap: 12px; }
  .upload-wrapper .hint-text { font-size: 9px; letter-spacing: 0.5px; }
@@ -383,10 +385,10 @@ h1 .emoji {
    先把快捷键小字收起来，只保留教程按钮，避免文字压字 */
 @media (max-width: 1300px) and (min-width: 821px) {
  .upload-wrapper .hint-text { display: none; }
- .upload-wrapper { gap: 0; }
+ .upload-wrapper { gap: 8px; }
  #gesture-hint {
   font-size: 11px; letter-spacing: 1px; padding: 8px 16px; gap: 8px;
-  --left-gutter: 160px;
+  --left-gutter: 240px;
  }
 }
 
@@ -410,6 +412,77 @@ h1 .emoji {
   font-size: 10px; padding: 8px 10px;
  }
 }
+
+/* ============ 点歌请求（生成链接用） ============ */
+#song-panel {
+ position: fixed; inset: 0; z-index: 210;
+ display: flex; align-items: center; justify-content: center;
+ background: radial-gradient(ellipse at 50% 45%, rgba(14, 12, 6, 0.9), rgba(0, 0, 0, 0.97));
+ backdrop-filter: blur(7px);
+ opacity: 0; pointer-events: none;
+ transition: opacity 0.3s ease;
+ font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+#song-panel.open { opacity: 1; pointer-events: auto; }
+.sp-panel {
+ position: relative;
+ width: min(440px, calc(100vw - 32px));
+ max-height: calc(100vh - 32px);
+ overflow-y: auto;
+ box-sizing: border-box;
+ padding: 30px 28px 26px;
+ border: 1px solid rgba(212, 175, 55, 0.28);
+ border-radius: 12px;
+ background: linear-gradient(180deg, rgba(24, 22, 16, 0.94), rgba(8, 8, 8, 0.96));
+ box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 217, 102, 0.08);
+ transform: translateY(14px) scale(0.985);
+ transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+#song-panel.open .sp-panel { transform: none; }
+.sp-close {
+ position: absolute; top: 10px; right: 12px;
+ width: 30px; height: 30px; line-height: 1;
+ background: none; border: 0; cursor: pointer;
+ color: rgba(212, 175, 55, 0.55); font-size: 18px;
+ transition: color 0.2s ease;
+}
+.sp-close:hover { color: #fceea7; }
+.sp-kicker { color: rgba(212, 175, 55, 0.55); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; }
+.sp-song {
+ margin: 9px 0 5px;
+ font-family: 'Cinzel', 'Times New Roman', serif;
+ font-size: 26px; font-weight: 400; letter-spacing: 5px;
+ background: linear-gradient(to bottom, #fff, #eebb66);
+ -webkit-background-clip: text; background-clip: text;
+ -webkit-text-fill-color: transparent;
+}
+.sp-meta { color: rgba(212, 175, 55, 0.55); font-size: 10px; letter-spacing: 2px; }
+.sp-desc { margin: 15px 0 16px; color: rgba(255, 255, 255, 0.5); font-size: 12px; line-height: 1.95; }
+.sp-desc em { color: #f5d78a; font-style: normal; }
+.sp-label { display: block; color: rgba(255, 255, 255, 0.3); font-size: 10px; letter-spacing: 2px; margin-bottom: 7px; }
+.sp-input {
+ width: 100%; box-sizing: border-box;
+ padding: 9px 11px;
+ background: rgba(255, 255, 255, 0.04);
+ border: 1px solid rgba(255, 255, 255, 0.1);
+ border-radius: 2px; outline: none;
+ color: #f5d78a; font-size: 12px; font-family: inherit;
+ transition: border-color 0.25s ease;
+}
+.sp-input:focus { border-color: rgba(212, 175, 55, 0.5); }
+.sp-row { display: flex; gap: 8px; margin-top: 14px; }
+.sp-row .sp-input { flex: 1; min-width: 0; font-size: 11px; color: rgba(212, 175, 55, 0.75); }
+.sp-copy {
+ flex: none; padding: 0 16px; white-space: nowrap;
+ border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 2px;
+ background: transparent; color: #d4af37;
+ font-size: 11px; letter-spacing: 2px; font-family: inherit;
+ cursor: pointer; transition: all 0.3s ease;
+}
+.sp-copy:hover { background: #d4af37; color: #000; box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+.sp-copy.done { background: rgba(125, 255, 176, 0.14); border-color: rgba(125, 255, 176, 0.5); color: #7dffb0; }
+.sp-note { margin-top: 13px; color: rgba(255, 255, 255, 0.28); font-size: 10.5px; line-height: 1.85; letter-spacing: 0.4px; }
+.sp-note b { color: rgba(212, 175, 55, 0.7); font-weight: 400; }
 </style>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Cinzel:wght@400;700&display=swap">
 </head>
@@ -428,7 +501,8 @@ h1 .emoji {
 
  <div class="upload-wrapper">
  <button id="tutorial-btn" class="upload-btn ghost" type="button">手势教程</button>
- <div class="hint-text">H 隐藏按钮 · T 手势教程 · G 调试面板</div>
+ <button id="song-btn" class="upload-btn ghost" type="button">点首歌</button>
+ <div class="hint-text">H 隐藏 · T 教程 · G 调试 · M 点歌</div>
  </div>
 </div>
 
@@ -522,6 +596,26 @@ h1 .emoji {
  </div>
 </div>
 
+<div id="song-panel" role="dialog" aria-modal="true" aria-labelledby="sp-song" aria-hidden="true">
+ <div class="sp-panel">
+  <button class="sp-close" type="button" aria-label="关闭点歌面板">✕</button>
+  <div class="sp-kicker">A Song For You</div>
+  <div class="sp-song" id="sp-song">和你</div>
+  <div class="sp-meta">余佳运 · 幸福三部曲 · 03:20</div>
+  <p class="sp-desc">生成一条<em>点歌请求</em>发给 TA。TA 点「允许」，手机会打开 QQ 音乐播这首 —— 音频走<em>QQ 音乐官方</em>，页面本身不存任何音乐文件。</p>
+
+  <label class="sp-label" for="sp-from">署名（留空就显示「TA」）</label>
+  <input id="sp-from" class="sp-input" type="text" maxlength="16" placeholder="例：小粉丝" autocomplete="off">
+
+  <div class="sp-row">
+   <input id="sp-link" class="sp-input" type="text" readonly>
+   <button id="sp-copy" class="sp-copy" type="button">复 制</button>
+  </div>
+
+  <div class="sp-note">在微信里也能复制，粘到聊天窗口发出去就行。<br>TA 装了 QQ 音乐就直接播；没装会落到官方的网页版 / 下载页。</div>
+ </div>
+</div>
+
 <script type="module" src="assets/bundle.js"></script>
 <script>
 // ---------------- 手势教程 ----------------
@@ -574,6 +668,83 @@ h1 .emoji {
       clearInterval(timer);
     }
   }, 500);
+})();
+</script>
+
+<script>
+// ---------------- 点歌请求 ----------------
+// 不在页面上放音频（没版权），只生成一条指向 song-request.html 的请求链接：
+// 她点「允许」后由那一页唤起 QQ 音乐播放《和你》。
+(() => {
+  const overlay = document.getElementById('song-panel');
+  if (!overlay) return;
+
+  const btn = document.getElementById('song-btn');
+  const linkEl = document.getElementById('sp-link');
+  const fromEl = document.getElementById('sp-from');
+  const copyEl = document.getElementById('sp-copy');
+  const closeEl = overlay.querySelector('.sp-close');
+
+  // tree.html 可能被 index.html 的 iframe 包着，用当前页目录拼绝对地址最稳
+  const base = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+
+  function buildLink() {
+    const name = (fromEl.value || '').trim().slice(0, 16);
+    return base + 'song-request.html' + (name ? '?from=' + encodeURIComponent(name) : '');
+  }
+  function refresh() { linkEl.value = buildLink(); }
+
+  const isOpen = () => overlay.classList.contains('open');
+  function open() {
+    refresh();
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+  function close() {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  btn && btn.addEventListener('click', () => (isOpen() ? close() : open()));
+  closeEl && closeEl.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  fromEl.addEventListener('input', refresh);
+  refresh();
+
+  copyEl.addEventListener('click', async () => {
+    const text = linkEl.value;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch (e) { /* 下面退回老办法 */ }
+
+    if (!ok) {
+      try {
+        linkEl.removeAttribute('readonly');
+        linkEl.select();
+        linkEl.setSelectionRange(0, text.length);
+        ok = document.execCommand('copy');
+        linkEl.setAttribute('readonly', '');
+        window.getSelection().removeAllRanges();
+      } catch (e) { ok = false; }
+    }
+
+    copyEl.textContent = ok ? '已复制' : '请长按复制';
+    copyEl.classList.toggle('done', ok);
+    setTimeout(() => {
+      copyEl.textContent = '复 制';
+      copyEl.classList.remove('done');
+    }, 2200);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) { close(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key.toLowerCase() === 'm') isOpen() ? close() : open();
+  });
 })();
 </script>
 </body>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08070a">
+<meta name="robots" content="noindex">
+<title>有一个请求 · 和你</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #08070a;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+    overflow: hidden;
+    position: relative;
+  }
+  /* 细碎星点 + 金色光晕，和礼物页同一套氛围，但只用 CSS，不加载任何图片 */
+  body::before {
+    content: ''; position: fixed; inset: -20%;
+    background:
+      radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 74% 26%, rgba(255, 255, 255, 0.38) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 38% 72%, rgba(255, 240, 200, 0.32) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 86% 78%, rgba(255, 255, 255, 0.3) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 12% 88%, rgba(255, 235, 180, 0.26) 0 1px, transparent 1.6px);
+    background-size: 340px 340px, 420px 420px, 500px 500px, 380px 380px, 460px 460px;
+    opacity: 0.7; animation: twinkle 7s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes twinkle { from { opacity: 0.35 } to { opacity: 0.8 } }
+  body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 42%, rgba(212, 175, 55, 0.12), transparent 62%);
+  }
+
+  .card {
+    position: relative; z-index: 2;
+    width: min(430px, 100%);
+    padding: 36px 30px 30px;
+    border: 1px solid rgba(212, 175, 55, 0.26);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(26, 23, 16, 0.9), rgba(8, 8, 9, 0.94));
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 217, 102, 0.08);
+    text-align: center;
+    animation: rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+
+  .kicker {
+    color: rgba(212, 175, 55, 0.55);
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  }
+  .song {
+    margin: 14px 0 8px;
+    font-family: 'Cinzel', 'Songti SC', 'Times New Roman', serif;
+    font-size: 34px; font-weight: 400; letter-spacing: 6px;
+    background: linear-gradient(to bottom, #fff, #eebb66);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .meta { color: rgba(212, 175, 55, 0.6); font-size: 11px; letter-spacing: 2px; }
+  .rule {
+    display: flex; align-items: center; gap: 10px;
+    margin: 20px 0 18px; color: rgba(212, 175, 55, 0.4); font-size: 10px;
+  }
+  .rule::before, .rule::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.32), transparent);
+  }
+  .say { font-size: 13.5px; line-height: 2; color: rgba(255, 255, 255, 0.62); margin: 0 0 4px; }
+  .say em { color: #f5d78a; font-style: normal; }
+  .sub { font-size: 11px; color: rgba(255, 255, 255, 0.3); letter-spacing: 1px; margin: 8px 0 0; }
+
+  .actions { display: flex; gap: 12px; margin-top: 26px; }
+  .btn {
+    flex: 1; padding: 13px 10px; cursor: pointer;
+    font-size: 12px; letter-spacing: 4px; font-family: inherit;
+    border-radius: 2px; transition: all 0.3s ease;
+  }
+  .btn-allow {
+    border: 1px solid rgba(212, 175, 55, 0.9);
+    background: linear-gradient(180deg, #e8c766, #c9a227);
+    color: #1a1405; font-weight: 600;
+  }
+  .btn-allow:hover { box-shadow: 0 0 28px rgba(212, 175, 55, 0.5); }
+  .btn-deny {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: transparent; color: rgba(255, 255, 255, 0.45);
+    flex: 0 0 96px;
+  }
+  .btn-deny:hover { border-color: rgba(255, 255, 255, 0.3); color: rgba(255, 255, 255, 0.7); }
+
+  .view { display: none; }
+  .view.on { display: block; }
+  .spin {
+    width: 34px; height: 34px; margin: 26px auto 18px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-top-color: #d4af37; border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  .count { color: rgba(212, 175, 55, 0.6); font-size: 11px; letter-spacing: 2px; margin-top: 10px; }
+  .ghost-link {
+    display: inline-block; margin-top: 18px; padding: 10px 20px;
+    border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 2px;
+    color: #d4af37; font-size: 11px; letter-spacing: 3px; text-decoration: none;
+    transition: all 0.3s ease;
+  }
+  .ghost-link:hover { background: #d4af37; color: #000; }
+  .tiny { margin-top: 20px; }
+  .tiny button {
+    background: none; border: 0; cursor: pointer; font-family: inherit;
+    color: rgba(255, 255, 255, 0.28); font-size: 11px; letter-spacing: 1px;
+    text-decoration: underline; text-underline-offset: 3px; padding: 4px;
+  }
+  .tiny button:hover { color: rgba(255, 255, 255, 0.5); }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- ① 询问 -->
+  <div class="view on" id="v-ask">
+    <div class="kicker">A Song For You</div>
+    <div class="song">和你</div>
+    <div class="meta">余佳运 · 幸福三部曲 · 03:20</div>
+    <div class="rule">✦</div>
+    <p class="say"><em id="who">TA</em>想放这首歌给你听。<br>点了允许，就打开 QQ 音乐。</p>
+    <p class="sub">不会授权任何东西，只是帮你打开播放页</p>
+    <div class="actions">
+      <button class="btn btn-allow" id="allow" type="button">允 许</button>
+      <button class="btn btn-deny" id="deny" type="button">拒 绝</button>
+    </div>
+  </div>
+
+  <!-- ② 正在唤起 -->
+  <div class="view" id="v-opening">
+    <div class="kicker">Opening</div>
+    <div class="spin"></div>
+    <p class="say">正在把这首歌交给 QQ 音乐…</p>
+    <p class="sub" id="open-sub">要是没反应，会自动打开网页版</p>    <div class="count" id="countdown"></div>
+    <div class="tiny"><button type="button" id="cancel">先不跳了</button></div>
+  </div>
+
+  <!-- ③ 拒绝了 -->
+  <div class="view" id="v-declined">
+    <div class="kicker">Okay</div>
+    <div class="song" style="font-size:26px;letter-spacing:4px">好，那就不打扰</div>
+    <div class="rule">✦</div>
+    <p class="say">树还在那儿，星星还亮着。</p>
+    <a class="ghost-link" href="./">回 到 圣 诞 树</a>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SONGMID = '002ayDxU1ShriP';                 // 和你 — 余佳运
+  var APP_URL = 'qqmusic://qq.com/media/playSonglist?p=' + encodeURIComponent(
+    JSON.stringify({ song: [{ type: '0', songmid: SONGMID }], action: 'play' })
+  );
+  var WEB_URL = 'https://y.qq.com/n/ryqq/songDetail/' + SONGMID;
+
+  var UA = navigator.userAgent;
+  var isWeChat = /MicroMessenger/i.test(UA);
+  var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(UA);
+  // 手机上 QQ 音乐的网页地址一律会被它自己跳到「下载 App」，所以两者说法不同
+  var destName = isMobile ? '下载页' : '网页版';
+
+  // 署名：链接里带 ?from=名字，没有就用「TA」
+  try {
+    var from = new URLSearchParams(location.search).get('from');
+    if (from) document.getElementById('who').textContent = from.slice(0, 16);
+  } catch (e) {}
+
+  var views = {
+    ask: document.getElementById('v-ask'),
+    opening: document.getElementById('v-opening'),
+    declined: document.getElementById('v-declined')
+  };
+  function show(name) {
+    for (var k in views) if (views[k]) views[k].classList.toggle('on', k === name);
+  }
+
+  var timer = null;
+  var jumped = false;
+
+  function clearTimers() { if (timer) { clearInterval(timer); timer = null; } }
+  function goWeb() { if (!jumped) { jumped = true; location.replace(WEB_URL); } }
+
+  document.getElementById('deny').addEventListener('click', function () {
+    show('declined');
+  });
+
+  document.getElementById('allow').addEventListener('click', function () {
+    show('opening');
+
+    // 微信内屏蔽了自定义 scheme，直接走网页版，别让对方干等
+    if (isWeChat) {
+      document.getElementById('open-sub').textContent = '微信里打不开 App，用网页版打开';
+      setTimeout(goWeb, 600);
+      return;
+    }
+
+    // 1) 先试着唤起 App：装了 QQ 音乐的话，直接进播放页开播
+    try { location.href = APP_URL; } catch (e) {}
+
+    // 2) 1.6 秒还没切走，说明没装 App（或跳转被拦），倒计时后落网页版
+    var left = 3;
+    var cd = document.getElementById('countdown');
+    setTimeout(function () {
+      if (document.hidden) return;             // 已经切到 App 了，不再兜底
+      document.getElementById('open-sub').textContent = '没装 QQ 音乐？会打开' + destName;
+      cd.textContent = left + ' 秒后自动打开' + destName;
+      clearTimers();
+      timer = setInterval(function () {
+        left--;
+        if (left <= 0) { clearTimers(); goWeb(); return; }
+        cd.textContent = left + ' 秒后自动打开' + destName;
+      }, 1000);
+    }, 1600);
+  });
+
+  document.getElementById('cancel').addEventListener('click', function () {
+    clearTimers();
+    show('ask');
+  });
+
+  // 一进来就把兜底说法写成设备对应的那句
+  document.getElementById('open-sub').textContent = '要是没反应，会自动打开' + destName;
+})();
+</script>
+</body>
+</html>
